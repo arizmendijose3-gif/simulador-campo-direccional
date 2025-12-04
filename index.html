@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador: Campo Direccional de Propagación</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <!-- Estilos adicionales para estabilizar gráficas -->
+    <style>
+        .graph-stable {
+            position: relative !important;
+            contain: strict !important;
+            will-change: transform;
+            transform: translateZ(0);
+            backface-visibility: hidden;
+            perspective: 1000px;
+        }
+        
+        .plot-container {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ENCABEZADO COMPACTO -->
+        <header class="header">
+            <h1>📡 Campo Direccional de Propagación de Información</h1>
+            <div class="metadata-grid">
+                <div><strong>Carrera:</strong> Ing. en TIC e Innovación Digital</div>
+                <div><strong>Asignatura:</strong> Cálculo de Varias Variables</div>
+                <div><strong>Grupo:</strong> 142</div>
+                <div><strong>Estudiante:</strong> Arizmendi Varela Jose Manuel</div>
+                <div><strong>Docente:</strong> Ing. Javier García Lara</div>
+                <div><strong>Fecha:</strong> 04/12/2025</div>
+            </div>
+        </header>
+
+        <!-- CONTENIDO PRINCIPAL EN DOS COLUMNAS -->
+        <main class="main-content">
+            <!-- COLUMNA IZQUIERDA: CONTROLES Y ECUACIÓN -->
+            <div class="left-column">
+                <!-- ECUACIÓN -->
+                <section class="card">
+                    <h2>📐 Modelo Matemático</h2>
+                    <div class="equation-box">
+                        <p>\[I(x,y,z) = A e^{-\frac{(x-x_0)^2}{\sigma_x^2}-\frac{(y-y_0)^2}{\sigma_y^2}} \cdot \frac{1}{1+e^{-(z-z_0)}}\]</p>
+                        <p><strong>Gradiente:</strong> \(\nabla I = \left(\frac{\partial I}{\partial x}, \frac{\partial I}{\partial y}, \frac{\partial I}{\partial z}\right)\)</p>
+                        <p id="current-values" class="param-display">A=5.0 | x₀=0.0 | y₀=0.0 | σₓ=1.5 | σᵧ=1.5 | z₀=0.0</p>
+                    </div>
+                </section>
+
+                <!-- CONTROLES -->
+                <section class="card">
+                    <h2>🎛️ Controles Interactivos</h2>
+                    <div class="controls-compact">
+                        <div class="control-row">
+                            <label>A <span class="param-desc">(Intensidad)</span></label>
+                            <input type="range" id="slider-A" min="0.1" max="10" step="0.1" value="5">
+                            <input type="number" id="input-A" value="5" step="0.1" min="0.1" max="10">
+                        </div>
+                        
+                        <div class="control-row">
+                            <label>x₀ <span class="param-desc">(Centro X)</span></label>
+                            <input type="range" id="slider-x0" min="-3" max="3" step="0.1" value="0">
+                            <input type="number" id="input-x0" value="0" step="0.1" min="-3" max="3">
+                        </div>
+                        
+                        <div class="control-row">
+                            <label>y₀ <span class="param-desc">(Centro Y)</span></label>
+                            <input type="range" id="slider-y0" min="-3" max="3" step="0.1" value="0">
+                            <input type="number" id="input-y0" value="0" step="0.1" min="-3" max="3">
+                        </div>
+                        
+                        <div class="control-row">
+                            <label>σₓ <span class="param-desc">(Ancho X)</span></label>
+                            <input type="range" id="slider-sigmaX" min="0.5" max="4" step="0.1" value="1.5">
+                            <input type="number" id="input-sigmaX" value="1.5" step="0.1" min="0.5" max="4">
+                        </div>
+                        
+                        <div class="control-row">
+                            <label>σᵧ <span class="param-desc">(Ancho Y)</span></label>
+                            <input type="range" id="slider-sigmaY" min="0.5" max="4" step="0.1" value="1.5">
+                            <input type="number" id="input-sigmaY" value="1.5" step="0.1" min="0.5" max="4">
+                        </div>
+                        
+                        <div class="control-row">
+                            <label>z₀ <span class="param-desc">(Propensión)</span></label>
+                            <input type="range" id="slider-z0" min="-2" max="2" step="0.1" value="0">
+                            <input type="number" id="input-z0" value="0" step="0.1" min="-2" max="2">
+                        </div>
+                    </div>
+                    
+                    <div class="button-group-compact">
+                        <button id="btn-reset" class="btn">🔄 Reiniciar</button>
+                        <button id="btn-animate" class="btn">▶️ Animación</button>
+                        <button id="btn-find-max" class="btn">🔍 Encontrar Máximos</button>
+                    </div>
+                </section>
+
+                <!-- ANÁLISIS DE PUNTOS CRÍTICOS -->
+                <section class="card">
+                    <h2>📊 Análisis de Propagación</h2>
+                    <div id="analysis-panel">
+                        <div class="analysis-item">
+                            <h3>📈 Puntos Críticos</h3>
+                            <p id="critical-points">Máximo en (0.00, 0.00)</p>
+                        </div>
+                        <div class="analysis-item">
+                            <h3>⚡ Velocidad de Propagación</h3>
+                            <p id="propagation-speed">Magnitud gradiente: 0.00</p>
+                        </div>
+                        <div class="analysis-item">
+                            <h3>🎯 Dirección Máxima</h3>
+                            <p id="max-direction">Vector: (0.00, 0.00)</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- COLUMNA DERECHA: VISUALIZACIONES -->
+            <div class="right-column">
+                <!-- GRÁFICO 3D -->
+                <section class="card">
+                    <div class="graph-header">
+                        <h2>🌐 Superficie 3D Interactiva</h2>
+                        <div class="graph-controls">
+                            <button id="btn-rotate" class="small-btn">🔄 Rotar</button>
+                            <button id="btn-reset-3d" class="small-btn">🏠 Vista Inicial</button>
+                        </div>
+                    </div>
+                    <div id="plot-3d" class="plot-3d graph-stable"></div>
+                    <p class="graph-note">🔍 Haz clic y arrastra para rotar | Scroll para zoom</p>
+                </section>
+
+                <!-- CAMPO VECTORIAL 2D -->
+                <section class="card">
+                    <div class="graph-header">
+                        <h2>🧭 Campo Vectorial 2D</h2>
+                        <div class="view-options">
+                            <label><input type="radio" name="view-mode" value="arrows" checked> Flechas</label>
+                            <label><input type="radio" name="view-mode" value="streamlines"> Streamlines</label>
+                        </div>
+                    </div>
+                    <div id="plot-2d" class="plot-2d graph-stable"></div>
+                    <p class="graph-note" id="graph-note-2d">Flechas muestran dirección y magnitud del gradiente</p>
+                </section>
+            </div>
+        </main>
+
+        <!-- INTERPRETACIÓN COMPACTA -->
+        <section class="interpretation card">
+            <h2>📝 Interpretación del Fenómeno</h2>
+            <div class="interpretation-content">
+                <p>Este modelo simula la <strong>difusión de información en redes sociales</strong>. El gradiente ∇I indica la dirección de máxima propagación. La velocidad se calcula como \(\|\nabla I\|\). El máximo local representa el epicentro de influencia.</p>
+                <div class="interpretation-grid">
+                    <div><strong>X, Y:</strong> Coordenadas temáticas</div>
+                    <div><strong>Z:</strong> Propensión individual</div>
+                    <div><strong>A:</strong> Influencia máxima</div>
+                    <div><strong>σ:</strong> Alcance de difusión</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PIE DE PÁGINA MINIMALISTA -->
+        <footer class="footer">
+            <p>Simulador Interactivo | Tercer Examen Cálculo Varias Variables | 
+               <span id="timestamp"></span></p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
